@@ -1,0 +1,11 @@
+# On Colab: torch is preinstalled, install only the extras
+torch
+transformers
+peft
+datasets
+accelerate
+scikit-learn
+numpy
+pandas
+matplotlib
+pytest

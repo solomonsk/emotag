@@ -1,0 +1,6 @@
+# CPU build of torch for the API
+torch
+transformers
+peft
+fastapi
+uvicorn
