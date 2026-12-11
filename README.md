@@ -14,8 +14,9 @@ Primary: macro-F1, macro PR-AUC.
 Secondary: rare-label F1, trainable parameters, peak GPU memory, latency.
 "Rare" labels = the bottom third of the 27 emotions by training-set count
 (list fixed in M2, before any model is trained).
-Changes :
-Macro metrics can be averaged over the 27 emotions. Neutral will be considered and trained as the 28th output and can be reported separately.
+Changes : macro metrics are averaged over the
+27 emotions. Neutral is trained as the 28th output and reported separately.
+All success criteria below use the 27-emotion macro.
 
 ## Data
 - Source: GoEmotions ("simplified" version), Reddit comments, via Hugging Face
@@ -30,7 +31,7 @@ Macro metrics can be averaged over the 27 emotions. Neutral will be considered a
   rows, 0.7% of test) also appear in train; these are short generic comments
   such as "Thank you." The official test set is kept unchanged. Only exact
   matches were checked, not near-duplicates.
-
+- The comments are short with median 12 words, 95% are under 25 words, with max 33 words.
 
 ### Class imbalance
 - Most common: neutral (14,219), then admiration (4,130) among emotions.
@@ -42,7 +43,27 @@ Macro metrics can be averaged over the 27 emotions. Neutral will be considered a
 - Per-label counts: results/label_counts.csv.
 
 ### Neutral label rule
-Neutral appears in 14,219 training comments. In 1,396 of them (9.8%) it co-occurs with another emotion, so it mostly behaves like 'no emotion' but isn't exclusive, which reflects label noise. I keep neutral as the 28th label and train all 28 outputs. Macro metrics are averaged over the 27 emotions, and neutral's score is reported separately.
+Neutral appears in 14,219 training comments. In 1,396 of them (9.8%) it co-occurs with another emotion, so it mostly behaves like 'no emotion' but isn't exclusive, which likely reflects annotator disagreement and label noise. I keep neutral as the 28th label and train all 28 outputs. Macro metrics are averaged over the 27 emotions, and neutral's score is reported separately.
+
+## Plots
+
+### Label frequency
+![Label frequency](results/plots/label_frequency.png)
+Heavily imbalanced: neutral has 14,219 comments and admiration 4,130, while
+grief has only 77, about 54 times fewer than admiration.
+
+### Text length
+![Text length](results/plots/text_length.png)
+Comments are short: median 12 words, 95% under 25, max 33. Few have fewer
+than 3 words, so max_length 64 comfortably covers them.
+
+### Label co-occurrence (27 emotions)
+![Co-occurrence](results/plots/cooccurrence.png)
+(Gratitude and admiration are the two most overlapped pair of emotions. The comments like "Thank you, you are great" carry both the emotions. Anger with annoyance is the second most overlapped pair.)
+
+### Label co-occurrence with neutral
+![Co-occurrence with neutral](results/plots/cooccurrence_with_neutral.png)
+(Neutral overlaps mostly with approval.)
 
 ## Success criteria
 1. LoRA (rank 8) is within 1.0 point of full fine-tuning on macro PR-AUC,
